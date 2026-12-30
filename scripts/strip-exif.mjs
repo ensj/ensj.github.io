@@ -41,12 +41,14 @@ export async function stripIfNeeded(path) {
   return true
 }
 
+const ignored = new Set(['.gitkeep', '.DS_Store'])
+
 async function walk(dir) {
   const out = []
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
     if (e.isDirectory()) out.push(...(await walk(p)))
-    else if (e.name !== '.gitkeep') out.push(p)
+    else if (!ignored.has(e.name)) out.push(p)
   }
   return out
 }

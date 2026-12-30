@@ -65,6 +65,12 @@ test('album fails on heic and jfif; public fails on unknown extension', async ()
   expect((await scan([publicRule(pub)])).bad.map((b) => b.file).sort()).toEqual([join(pub, 'w.qqq'), join(pub, 'z.heic')])
 })
 
+test('.DS_Store is neither ok nor bad', async () => {
+  const root = mkdtempSync(join(dir, 'ds-'))
+  writeFileSync(join(root, '.DS_Store'), 'x')
+  expect(await scan([publicRule(root)])).toEqual({ ok: [], bad: [] })
+})
+
 test('missing root counts as empty', async () => {
   expect(await scan([albumRule(join(dir, 'nope'))])).toEqual({ ok: [], bad: [] })
 })
