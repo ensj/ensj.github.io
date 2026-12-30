@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import PriceChart from '../../components/play/PriceChart.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Prices">
+  <section class="card play-card">
+    <h2>Prices</h2>
+    <p class="play-note">A d3 bar chart. The product rows are a stub from the original and do not drive the chart yet.</p>
+    <PriceChart client:only="preact" />
+  </section>
+</Base>

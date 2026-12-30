@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import Voronoi from '../../components/Voronoi.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Voronoi">
+  <section class="card play-card">
+    <h2>Voronoi</h2>
+    <p class="play-note">A Voronoi diagram of Poisson-disc sampled points. Reload for a new one.</p>
+    <div class="viz"><Voronoi client:only="preact" /></div>
+  </section>
+</Base>

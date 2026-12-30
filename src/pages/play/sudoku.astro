@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import SudokuGame from '../../components/play/SudokuGame.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Sudoku">
+  <section class="card play-card">
+    <h2>Sudoku</h2>
+    <p class="play-note">A fresh puzzle each load. Click a cell, then type a digit or use the pad. Click a cell with no digit to take pencil marks.</p>
+    <SudokuGame client:only="preact" />
+  </section>
+</Base>

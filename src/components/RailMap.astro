@@ -1,0 +1,13 @@
+<canvas id="rail" aria-hidden="true"></canvas>
+
+<style>
+  #rail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+</style>
+
+<script>
+  import { startRailMap } from '../rail/render.js'
+
+  const canvas = document.getElementById('rail') as HTMLCanvasElement
+  const column = document.querySelector('.page') as HTMLElement
+  startRailMap(canvas, column)
+</script>

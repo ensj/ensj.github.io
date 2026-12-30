@@ -1,0 +1,30 @@
+---
+import 'katex/dist/katex.min.css'
+import { getPublishedPosts } from '../../lib/posts'
+import { render } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import TransposeDemo from '../../components/mdx/TransposeDemo.astro'
+import VoronoiStippling from '../../components/mdx/VoronoiStippling.astro'
+import Math from '../../components/mdx/Math.astro'
+import MathBlock from '../../components/mdx/MathBlock.astro'
+import Figure from '../../components/mdx/Figure.astro'
+import Pdf from '../../components/Pdf.astro'
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts()
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props
+const { Content } = await render(post)
+const { title, date, categories, pdf } = post.data
+---
+
+<Base title={title}>
+  <article class="card post">
+    <a class="back" href="/">← Blogs</a>
+    <div class="date">{date.toISOString().slice(0, 10)} · {categories[0]}</div>
+    <Content components={{ TransposeDemo, VoronoiStippling, Math, MathBlock, Figure }} />
+    {pdf && <Pdf src={pdf} title={title} />}
+  </article>
+</Base>

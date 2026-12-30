@@ -1,0 +1,49 @@
+---
+import '../styles/global.css'
+import RailMap from '../components/RailMap.astro'
+
+interface Props {
+  title?: string
+}
+
+const { title = "Junhyun's Scribbles" } = Astro.props
+
+// Astro escapes ' as &#39; in text; escape only what matters so the title stays literal.
+const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+const links = [
+  { href: '/', label: 'Blogs' },
+  { href: '/album/', label: 'Album' },
+  { href: '/play/', label: 'Play' },
+  { href: '/about/', label: 'About' },
+]
+// Blogs stays active on post pages, which live under /blog/.
+const path = Astro.url.pathname
+const isActive = (href: string) =>
+  href === '/' ? path === '/' || path.startsWith('/blog/') : path.startsWith(href)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" />
+    <title set:html={safeTitle} />
+    <slot name="head" />
+  </head>
+  <body>
+    <RailMap />
+    <div class="page">
+      <div class="top">
+        <a class="brand" href="/">Junhyun's Scribbles</a>
+        <nav aria-label="Sections">
+          {links.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+        </nav>
+      </div>
+      <main class="page-main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

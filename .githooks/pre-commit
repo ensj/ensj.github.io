@@ -1,0 +1,4 @@
+#!/bin/sh
+npm run --silent check-exif || exit 1
+# The commit takes the staged blob, so a stripped working copy must be staged too.
+git diff --quiet -- src/assets/album public || { echo "Stage the stripped files: git add src/assets/album public"; exit 1; }

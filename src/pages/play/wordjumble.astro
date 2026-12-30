@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import WordJumbleGame from '../../components/play/WordJumbleGame.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Word Jumble">
+  <section class="card play-card">
+    <h2>Word Jumble</h2>
+    <p class="play-note">Drag letters to reorder them. Dragging uses mouse events and does not work on touch screens.</p>
+    <WordJumbleGame client:only="preact" />
+  </section>
+</Base>

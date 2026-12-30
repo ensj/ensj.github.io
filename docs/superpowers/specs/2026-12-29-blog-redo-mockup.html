@@ -1,0 +1,672 @@
+<title>Junhyun's Scribbles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* The original site's fonts: Computer Modern for text, its code stack for monospace. */
+@font-face { font-family: 'Computer Modern'; src: url('fonts/cmunrm.otf') format('opentype'); }
+@font-face { font-family: 'Computer Modern'; src: url('fonts/cmunrb.otf') format('opentype'); font-weight: bold; }
+@font-face { font-family: 'Computer Modern'; src: url('fonts/cmunti.otf') format('opentype'); font-style: italic; }
+@font-face { font-family: 'Computer Modern'; src: url('fonts/cmunbi.otf') format('opentype'); font-weight: bold; font-style: italic; }
+/* Layout: a fixed station-map canvas behind a single reading column; coral carries the header, dates and tags.
+   Light-only by request: warm off-white, never pure white. */
+:root {
+  --paper: #FCF8F7;
+  --band: #FAF3F2;
+  --panel: rgba(252, 248, 247, 0.9);
+  --ink: #33282A;
+  --muted: #7A6567;
+  --rule: #EED9D8;
+  --coral: #FA878D;
+  --coral-deep: #B8434D;
+  --coral-soft: #FDE2E2;
+  --coral-wash: #FEF0EF;
+  --display: 'Computer Modern', serif;
+  --body: 'Computer Modern', serif;
+  --mono: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  color-scheme: light;
+}
+html { background: var(--paper); }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.65; }
+#rail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.page {
+  position: relative; z-index: 1; min-height: 100vh; box-sizing: border-box;
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px;
+}
+a { color: var(--coral-deep); text-decoration-color: var(--coral); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--coral-deep); outline-offset: 2px; border-radius: 4px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--panel); backdrop-filter: blur(3px); border: 1px solid var(--rule); border-radius: 14px; padding: 10px 14px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--coral-deep); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; padding: 5px 12px; border-radius: 999px; }
+nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
+
+.card { background: var(--panel); backdrop-filter: blur(3px); border: 1px solid var(--rule); border-radius: 16px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
+/* The column must reach the viewport bottom: trains end their runs hidden behind it. */
+#home { flex: 1; }
+#home .card { flex: 1; gap: 28px; }
+.intro h1 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.2; margin: 0; }
+.intro p { margin: 4px 0 0; color: var(--muted); font-size: 18px; }
+
+.posts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.posts li { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.posts li:first-child { border-top: 0; padding-top: 0; }
+.date { font-family: var(--mono); font-size: 12px; color: var(--coral-deep); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.posts h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.posts h3 a { color: var(--ink); text-decoration: none; }
+.posts h3 a:hover { color: var(--coral-deep); }
+.posts p { margin: 4px 0 0; color: var(--muted); font-size: 15px; min-width: 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 500; background: var(--coral-soft); color: var(--coral-deep); border-radius: 999px; padding: 1px 9px; margin-top: 6px; }
+@media (max-width: 520px) { .posts li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Post view */
+.post h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; color: var(--ink); text-wrap: balance; }
+.post h2 { font-size: 22px; }
+.post p { margin: 0; max-width: 66ch; }
+.post .back { font-size: 14px; }
+.math { font-style: italic; white-space: nowrap; }
+.demo { border: 1px dashed var(--coral); background: var(--coral-wash); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.demo .label { align-self: stretch; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--coral-deep); }
+.grid4 { position: relative; width: 208px; height: 208px; max-width: 100%; }
+.cell { position: absolute; width: 46px; height: 46px; border-radius: 8px; display: grid; place-items: center; font-family: var(--mono); font-size: 14px; background: var(--paper); border: 1px solid var(--rule); transition: left .9s cubic-bezier(.6,0,.3,1), top .9s cubic-bezier(.6,0,.3,1); }
+.cell.diag { background: var(--coral-soft); border-color: var(--coral); color: var(--coral-deep); font-weight: 500; }
+.btn { font: 500 14px var(--body); color: #FFF7F6; background: var(--coral-deep); border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--coral-deep); border: 1px solid var(--coral); }
+
+</style>
+
+<canvas id="rail" aria-hidden="true"></canvas>
+
+<div class="page">
+  <div class="top">
+    <a class="brand" href="#">Junhyun's Scribbles</a>
+    <nav aria-label="Sections">
+      <a href="#">Blogs</a>
+      <a href="#album">Album</a>
+      <a href="#play">Play</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+
+  <main id="home" class="page" style="padding:0;min-height:0">
+    <section class="card">
+      <div class="intro">
+        <h1>Junhyun Lim's</h1>
+        <p>small blog for personal scribbles</p>
+      </div>
+      <ul class="posts" aria-label="Posts">
+        <li><span class="date">2022-05-15</span><div><h3><a href="#">The Blog Renewal</a></h3><p>After the first iteration of my blog (which I built with Jekyll, as most github pages users do), I kind of didn't really touch it after writing a few blog posts. A part of the reason why was admittedly because I felt a bit lazy about writing new blog posts. I'm still working on that. But...</p><span class="tag">Development</span></div></li>
+        <li><span class="date">2021-07-23</span><div><h3><a href="#">FibPseudoprime</a></h3><p>This is a review of the research project that I was a part of in late 2020 to spring 2021, under professor Ed Schaefer in Santa Clara University. I was working with Shaunak Mashalkar at the time.</p><span class="tag">Mathematics</span></div></li>
+        <li><span class="date">2020-11-07</span><div><h3><a href="#">Why git blame is my new favorite git command</a></h3><p>Since June, I've been doing an internship at a place called <a href="https://www.riderdash.com/">Riderdash</a>. I've learned <em>quite</em> a lot of things in my stay here...</p><span class="tag">Development</span></div></li>
+        <li><span class="date">2020-09-16</span><div><h3><a href="#matrix-transpose">A Short (?) Introduction to Matrix Transposition Algorithms</a></h3><p>Recently I had the chance to try using PCA for a data analysis project I was working on at Riderdash. Specifically, I was trying to convert a time-series data into a user-feature matrix of sorts so that I could analyze it with dimensionality reduction.</p><span class="tag">Algorithm</span></div></li>
+        <li><span class="date">2020-09-06</span><div><h3><a href="#">First Post</a></h3><p>This is my first post in this website! Go me!</p><span class="tag">Random</span></div></li>
+      </ul>
+    </section>
+  </main>
+
+  <main id="post" class="page post" style="padding:0;min-height:0" hidden>
+    <article class="card">
+      <a class="back" href="#">← Blogs</a>
+      <span class="date">2020-09-16 · Algorithm</span>
+      <h1>A Short (?) Introduction to Matrix Transposition Algorithms</h1>
+      <h2>How I went into the rabbit hole</h2>
+      <p>Recently I had the chance to try using PCA for a data analysis project I was working on at Riderdash. Specifically, I was trying to convert a time-series data into a user-feature matrix of sorts so that I could analyze it with dimensionality reduction.</p>
+      <p>I quickly realized that the way I had my data stored, it was kind of difficult to build a matrix I wanted out of it at once. So instead, I decided to flip the problem on its head and construct the transpose of the matrix and then transpose it back afterwards for the result I wanted.</p>
+      <p>At first, I thought to myself that I might as well construct a matrix transposition algorithm myself and go on with it. I did end up writing a rudimentary one, but in the middle I figured that there were smarter people than me in the universe and just went with one provided to me from a library.</p>
+      <p>That raised a question though. What even <em>is</em> the fastest matrix transposition algorithm? The answer turned out to be a lot more interesting than I thought, since matrix transpositions have a surprising amount of intricacy to them.</p>
+      <h2>But what even is a matrix transpose, anyway?</h2>
+      <p>Alas, before we even get to the topic, we need to review what a <a href="https://en.wikipedia.org/wiki/Transpose"><strong><em>transpose of a matrix</em></strong></a> even is. The following image from wikipedia sums it up best:</p>
+      <div class="demo">
+        <div class="label"><span>&lt;TransposeDemo size={4} /&gt;</span><span>component inside a post</span></div>
+        <div class="grid4" id="grid4"></div>
+        <button class="btn" id="flip" type="button">Transpose</button>
+      </div>
+      <p>As you can see, you are simply rewriting the columns of the matrix as its rows. You can also understand it as "flipping the matrix along its diagonal". In mathematical notation, the matrix transpose satisfies the following property.</p>
+      <p>Given an <span class="math">n × m</span> matrix <span class="math">A</span>, <span class="math">[Aᵀ]ᵢⱼ = [A]ⱼᵢ</span>.</p>
+      <p>Implementing this as an algorithm seems <em>incredibly</em> simple. It is, too! It's not at all difficult to write one yourself-- in fact, I recommend you actually give it a try before reading further.</p>
+      <p>So why then, did I say that matrix transposition algorithms are "interesting"?</p>
+    </article>
+  </main>
+</div>
+
+
+
+<script>
+const LOCO_ART = {"gg1": {"body": "<path d=\"M2 19v-5C2 12 3.5 10.8 6 10.4L30 7.5V2.5h20v5l24 2.9c2.5.4 4 1.6 4 3.6V19z\" /> <rect x=\"33\" y=\"4.5\" width=\"5\" height=\"2.5\" rx=\".5\" stroke-width=\"1.5\" /> <rect x=\"42\" y=\"4.5\" width=\"5\" height=\"2.5\" rx=\".5\" stroke-width=\"1.5\" /> <path d=\"M21 8.6l4-3.8-4-3M18 1.8h6M59 8.6l-4-3.8 4-3M56 1.8h6\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M5 18.6Q8 12.5 18 12.5H62Q72 12.5 75 18.6M8.5 18.6Q11 14.5 19 14.5H61Q69 14.5 71.5 18.6\" stroke-width=\"1.6\" />"}, "t1": {"body": "<path d=\"M4 19V5h62c4 0 6 .5 6 2l-5 5h6c3 0 4 1.5 4 3.5V19z\" /> <rect x=\"7\" y=\"8\" width=\"4.5\" height=\"3\" rx=\".5\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M8 16H56M60.7 15.8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M65.2 15.8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M69.7 15.8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0\" stroke-width=\"1.6\" />"}, "gs4": {"body": "<path d=\"M3 19V5c0-1 .7-1.7 1.7-1.7h10.6c1 0 1.7.7 1.7 1.7v1H58V4.2h4V6h2c5 0 8 3 8 6.5V14l5 5z\" /> <rect x=\"6\" y=\"6.5\" width=\"5\" height=\"3\" rx=\".5\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M19 12H56Q65 12 69.5 18.6M19 14.6H55Q61.5 14.6 65 18.6\" stroke-width=\"1.6\" />"}, "l0": {"body": "<path d=\"M3 18V8.7C3 7.7 3.7 7 4.7 7H38c7 0 11 1.5 14 4c3 2.4 6 3.8 11 3.8H75c1.7 0 3 1.4 3 3.2z\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M6 10.6H38M51 13.6Q46 14 42 17\" stroke-width=\"1.6\" />"}, "a4": {"body": "<path d=\"M3 19V7.5c0-.8.6-1.5 1.5-1.5H13l3-2H50c9 0 16 4 21 9.5c1.8 2 3.2 3.6 4 6H69C66 16 62 15 57 15H16V19z\" /> <rect x=\"6\" y=\"8\" width=\"5\" height=\"3\" rx=\".5\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M22.8 18.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0M29.8 18.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0M36.8 18.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0\" stroke-width=\"1.5\" />"}, "f7": {"body": "<path d=\"M4 19V5.5H62c1.4 0 2.3.4 3 1.3L67 9.5c3.5.4 5.5 2.2 6.5 4.8L75.5 19z\" /> <path d=\"M55.5 7.2h4v2.4h-4z\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M8 15.5H73\" stroke-width=\"1.6\" />"}, "bigboy": {"body": "<path d=\"M3 19V6c0-.6.4-1 1-1h10.5c.6 0 1 .4 1 1v.5H66c1.1 0 2 .9 2 2V14h3.5l1.2 5z\" /> <path d=\"M24 6.5V5.3h10v1.2M42 6.5V5.3h13v1.2M60.5 6.5V4.6h2.6v1.9M68 8.5h1.4v2H68\" stroke-width=\"1.5\" /> <rect x=\"6\" y=\"7.5\" width=\"5\" height=\"3\" rx=\".5\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M18 12.2H66M19.4 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M23.8 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M28.2 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M32.6 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M42.4 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M46.8 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M51.2 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M55.6 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0\" stroke-width=\"1.4\" />"}, "zephyr": {"body": "<path d=\"M3 19V8.5c0-.8.7-1.5 1.5-1.5H40c8 0 16-1.5 24-2.3V3.4H69.6c.4 0 .7.3.7.7V7.4L75 16.5c.6.8 1 1.6 1 2.5z\" /> <path d=\"M63 9.5H69.4L70.5 12H63z\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M6 14.5H72.6M6 16.8H73.6\" stroke-width=\"1.4\" />"}, "series0": {"body": "<path d=\"M3 19V7.7c0-.9.7-1.7 1.7-1.7H57c1 0 1.7.4 2.2 1.1L60 8.2C66 8.4 71 9.8 74 12.3c2 1.5 2.6 2.9 2 3.9L73.2 17.2L77.5 19z\" /> <path d=\"M67.3 12.3a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0\" stroke-width=\"1.5\" /> <path d=\"M1 22.5h78\" stroke-width=\"1.5\" />", "livery": "<path d=\"M6 10.5H49M6 17H73\" stroke-width=\"1.6\" />"}};
+
+LOCO_ART.saemaul = {
+  body: '<path d="M3 19V7c0-.6.4-1 1-1h50c5 0 9 1.2 12 3.5l6 5c1.6 1.3 2.6 2.8 3 4.5z"/><path d="M57 8.4h6l3.4 2.6H57z" stroke-width="1.5"/><path d="M1 22.5h78" stroke-width="1.5"/>',
+  livery: '<path d="M6 13H68M6 15.6H71.5" stroke-width="1.5"/>',
+};
+
+// Wheels sit between body and rail.
+const WHEELS = '<path d="M8.4 20a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M13.4 20a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M43.4 20a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M48.4 20a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0" stroke-width="1.3"/>';
+const RAIL = '<path d="M0 22.5h60" stroke-width="1.5"/>';
+const CAR_ART = {
+  coach: {
+    body: '<path d="M2 19V7.5C2 6.7 2.7 6 3.5 6h53c.8 0 1.5.7 1.5 1.5V19z"/><path d="M6 9h5v3H6zM14 9h5v3h-5zM22 9h5v3h-5zM30 9h5v3h-5zM38 9h5v3h-5zM46 9h5v3h-5z" stroke-width="1.2"/>' + WHEELS + RAIL,
+    livery: '<path d="M6 15.5H54" stroke-width="1.6"/>',
+  },
+  stream: {
+    body: '<path d="M2 19V9c0-2 1.5-3.5 3.5-3.5h49c2 0 3.5 1.5 3.5 3.5V19z"/><path d="M7 9h46" stroke-width="1.2"/>' + WHEELS + RAIL,
+    livery: '<path d="M5 14.5H55M5 16.8H55" stroke-width="1.4"/>',
+  },
+  shinkansen: {
+    body: '<path d="M2 19V7.7C2 6.8 2.7 6 3.7 6h52.6c1 0 1.7.8 1.7 1.7V19z"/><path d="M7 8.5h46" stroke-width="1.2"/>' + WHEELS + RAIL,
+    livery: '<path d="M4 10.5H56M4 17H56" stroke-width="1.6"/>',
+  },
+};
+
+// Stations in viewport fractions, not to scale. Korea runs across the top; the US below is one
+// network: the West Coast down the left, the Water Level Route nearly level across to Albany and
+// Boston, and the Pennsylvania loop under it through Harrisburg and Philadelphia up to New York.
+const NODES = {
+  'Seoul': [0.02, 0.07], 'Suwon': [0.08, 0.10], 'Cheonan': [0.15, 0.14], 'Daejeon': [0.23, 0.17],
+  'Gimcheon': [0.31, 0.19], 'Dongdaegu': [0.39, 0.20], 'Miryang': [0.45, 0.22], 'Busan': [0.50, 0.25],
+
+  'San Francisco': [0.02, 0.36], 'Santa Clara': [0.09, 0.56], 'Salinas': [0.12, 0.70],
+  'San Luis Obispo': [0.13, 0.79], 'Santa Barbara': [0.16, 0.87], 'Los Angeles': [0.20, 0.95],
+  'Oakland': [0.15, 0.46], 'Sacramento': [0.21, 0.40], 'Salt Lake City': [0.29, 0.37], 'Denver': [0.37, 0.42],
+  'Omaha': [0.46, 0.42], 'Chicago': [0.54, 0.40], 'Cleveland': [0.62, 0.36], 'Buffalo': [0.71, 0.32],
+  'Albany': [0.80, 0.27], 'Poughkeepsie': [0.84, 0.43],
+  'Pittsburgh': [0.62, 0.80], 'Harrisburg': [0.80, 0.97], 'Lancaster': [0.84, 0.95], 'Paoli': [0.865, 0.91],
+  'Philadelphia': [0.89, 0.84], 'Trenton': [0.905, 0.76], 'Newark': [0.91, 0.69], 'New York Penn': [0.90, 0.60],
+  'New Rochelle': [0.93, 0.51], 'Stamford': [0.955, 0.43], 'New Haven': [0.975, 0.33], 'Providence': [0.985, 0.23],
+  'Boston': [0.97, 0.13],
+};
+
+const LIVED = ['Seoul', 'Santa Clara', 'Stamford', 'Boston'];
+
+// Line ends that run on off-screen. Busan is a real terminus by the sea, so it gets none.
+const SPUR_NODES = ['Seoul', 'San Francisco', 'Los Angeles', 'Boston'];
+
+// A node's curve tangent comes from the first line it sits inside; a branch leaving a trunk
+// blends that tangent with its own direction so it peels off instead of hooking.
+const LINES = [
+  { nodes: ['Seoul', 'Suwon', 'Cheonan', 'Daejeon', 'Gimcheon', 'Dongdaegu', 'Miryang', 'Busan'] },
+  { nodes: ['San Francisco', 'Santa Clara', 'Salinas', 'San Luis Obispo', 'Santa Barbara', 'Los Angeles'] },
+  { nodes: ['Chicago', 'Pittsburgh', 'Harrisburg', 'Lancaster', 'Paoli', 'Philadelphia', 'Trenton', 'Newark',
+    'New York Penn', 'New Rochelle', 'Stamford', 'New Haven', 'Providence', 'Boston'] },
+  { nodes: ['Santa Clara', 'Oakland', 'Sacramento', 'Salt Lake City', 'Denver', 'Omaha', 'Chicago', 'Cleveland',
+    'Buffalo', 'Albany', 'Boston'] },
+  { nodes: ['Albany', 'Poughkeepsie', 'New York Penn'] },
+];
+
+// Top service speeds (km/h). Accel = seconds to reach top speed on screen.
+const TRAINS = [
+  { id: 'saemaul', art: 'saemaul', name: 'Saemaul-ho', kmh: 150, accel: 3.5, livery: '#3A6FB0', cars: ['stream', 'stream', 'stream'],
+    route: ['Seoul', 'Suwon', 'Cheonan', 'Daejeon', 'Gimcheon', 'Dongdaegu', 'Miryang', 'Busan'] },
+  { id: 'daylight', art: 'gs4', name: 'SP GS-4 Coast Daylight', kmh: 177, accel: 5, livery: '#E07A3F', cars: ['stream', 'stream', 'stream'],
+    route: ['San Francisco', 'Santa Clara', 'Salinas', 'San Luis Obispo', 'Santa Barbara', 'Los Angeles'] },
+  { id: 'zephyr', art: 'f7', name: 'California Zephyr, EMD F7', kmh: 127, accel: 4, livery: '#5B7083', cars: ['stream', 'stream', 'stream'],
+    route: ['Chicago', 'Omaha', 'Denver', 'Salt Lake City', 'Sacramento', 'Oakland'] },
+  { id: 'lakeshore', art: 'f7', name: 'Lake Shore Limited', kmh: 127, accel: 4, livery: '#4F7F6A', cars: ['coach', 'coach', 'coach'],
+    route: ['Chicago', 'Cleveland', 'Buffalo', 'Albany', 'Poughkeepsie', 'New York Penn'] },
+  { id: 'keystone', art: 'gg1', name: 'PRR GG1', kmh: 161, accel: 3, livery: '#B88A1E', cars: ['coach', 'coach', 'coach'],
+    route: ['Harrisburg', 'Lancaster', 'Paoli', 'Philadelphia', 'Trenton', 'Newark', 'New York Penn'] },
+  { id: 'hellgate', art: 'gg1', name: 'GG1, Amtrak era', kmh: 161, accel: 3, livery: '#C8323C', cars: ['coach', 'coach', 'coach'],
+    route: ['New York Penn', 'New Rochelle', 'Stamford'] },
+  { id: 'merchants', art: 'f7', name: 'New Haven FL9, Merchants Limited', kmh: 145, accel: 4, livery: '#3A3A3A', cars: ['coach', 'coach', 'coach'],
+    route: ['Boston', 'Providence', 'New Haven', 'Stamford', 'New Rochelle', 'New York Penn'] },
+];
+
+const PX_PER_KMH = 0.42;
+const SCALE = 0.9;           // 80-unit locomotive art drawn 72px long
+const LOCO_LEN = 80 * SCALE;
+const CAR_LEN = 60 * SCALE;
+const COUPLER = 1.5;
+const DWELL = 2.4;
+const FADE = 0.8;
+const consistLen = (t) => LOCO_LEN + t.cars.length * (CAR_LEN + COUPLER);
+// A train stopped centred on a station spans half its length each way; closer stations get
+// dropped so a stopped train never covers a second one.
+const STOP_GAP = Math.max(...TRAINS.map(consistLen)) / 2 + 40;
+const EDGE_FADE = 150;  // px over which a train fades where its path ends behind the page
+const BODY_INK = '#B09C9E';
+const BODY_FILL = '#FCF8F7';
+const LINE = '#F8CDD0';
+const STATION_RING = '#F2A5AA';
+const LABEL = '#C9B2B4';
+const CORAL = '#FA878D';
+const CORAL_DEEP = '#B8434D';
+const CORAL_SOFT = '#FDE2E2';
+
+const canvas = document.getElementById('rail');
+const ctx = canvas.getContext('2d');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, dpr = 1, staticLayer = null, paused = still;
+let colL = 0, colR = 0, pos = {}, spurs = {}, stubs = [], edges = new Map(), shown = new Set(), runs = [];
+
+function soften(hex, amount) {
+  const paper = [0xFC, 0xF8, 0xF7];
+  return '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - amount) + paper[k] * amount).toString(16).padStart(2, '0')).join('');
+}
+
+function svgImage(inner, width, livery) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * SCALE * 3}" height="${24 * SCALE * 3}" viewBox="0 0 ${width} 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><g stroke="${BODY_INK}" fill="${BODY_FILL}">${inner.body}</g><g stroke="${livery}">${inner.livery}</g></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return img;
+}
+
+const images = {};
+for (const t of TRAINS) {
+  const livery = soften(t.livery, 0.3);
+  images[t.id] = svgImage(LOCO_ART[t.art], 80, livery);
+  for (const kind of new Set(t.cars)) images[`${t.id}:${kind}`] = svgImage(CAR_ART[kind], 60, livery);
+}
+
+const edgeKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const edgeFrom = (a, b) => { const e = edges.get(edgeKey(a, b)); return e.a === a ? e.pts : e.pts.slice().reverse(); };
+const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+
+function straight(from, dir, until) {
+  const out = [];
+  for (let d = 3; d < 3000; d += 3) {
+    const p = [from[0] + dir[0] * d, from[1] + dir[1] * d];
+    out.push(p);
+    if (until(p, d)) break;
+  }
+  return out;
+}
+
+// Each edge is one cubic Hermite curve built from shared node tangents, so every
+// train that uses an edge rides exactly the same track.
+function buildNetwork() {
+  pos = {};
+  for (const [name, [fx, fy]] of Object.entries(NODES)) pos[name] = [fx * W, 24 + fy * (H - 60)];
+  const tangent = {};
+  LINES.forEach((line, li) => line.nodes.forEach((name, i, n) => {
+    const interior = i > 0 && i < n.length - 1;
+    if (tangent[name] && !(interior && tangent[name].end)) return;
+    const a = pos[n[Math.max(0, i - 1)]], b = pos[n[Math.min(n.length - 1, i + 1)]];
+    const [x, y] = unit(b[0] - a[0], b[1] - a[1]);
+    tangent[name] = { x, y, end: !interior, line: li };
+  }));
+  edges = new Map();
+  LINES.forEach((line, li) => {
+    for (let i = 0; i < line.nodes.length - 1; i++) {
+      const a = line.nodes[i], b = line.nodes[i + 1];
+      const A = pos[a], B = pos[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      const chord = unit(B[0] - A[0], B[1] - A[1]);
+      const dir = (t) => {
+        const o = t.x * chord[0] + t.y * chord[1] < 0 ? -1 : 1;
+        return t.line === li ? [t.x * o, t.y * o] : unit(t.x * o + chord[0], t.y * o + chord[1]);
+      };
+      const ta = dir(tangent[a]), tb = dir(tangent[b]);
+      const pts = [];
+      const steps = Math.max(8, Math.ceil(L / 3));
+      let len = 0;
+      for (let k = 0; k <= steps; k++) {
+        const u = k / steps, u2 = u * u, u3 = u2 * u;
+        const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+        pts.push([h00 * A[0] + h10 * ta[0] * L + h01 * B[0] + h11 * tb[0] * L,
+                  h00 * A[1] + h10 * ta[1] * L + h01 * B[1] + h11 * tb[1] * L]);
+        if (k) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      }
+      edges.set(edgeKey(a, b), { a, b, pts, len, ferry: !!line.ferry, label: line.label });
+    }
+  });
+  const degree = {};
+  for (const e of edges.values()) { degree[e.a] = (degree[e.a] || 0) + 1; degree[e.b] = (degree[e.b] || 0) + 1; }
+  // Spur nodes continue straight off-screen along their line's end direction.
+  spurs = {};
+  stubs = [];
+  const offscreen = (p) => p[0] < -90 || p[0] > W + 90 || p[1] < -90 || p[1] > H + 90;
+  for (const name of SPUR_NODES) {
+    const line = LINES.find(l => l.nodes[0] === name || l.nodes[l.nodes.length - 1] === name);
+    const n = line.nodes, nb = n[0] === name ? n[1] : n[n.length - 2];
+    const pts = edgeFrom(name, nb);
+    const k = Math.min(10, pts.length - 1);
+    spurs[name] = straight(pts[0], unit(pts[0][0] - pts[k][0], pts[0][1] - pts[k][1]), offscreen).reverse();
+  }
+  // Thin crowded stations along each line; ends, junctions, termini and homes always stay.
+  const keep = new Set(LIVED);
+  for (const t of TRAINS) { keep.add(t.route[0]); keep.add(t.route[t.route.length - 1]); }
+  for (const [name, d] of Object.entries(degree)) if (d !== 2) keep.add(name);
+  shown = new Set(keep);
+  for (const line of LINES) {
+    const n = line.nodes, along = [0];
+    for (let i = 1; i < n.length; i++) along.push(along[i - 1] + edges.get(edgeKey(n[i - 1], n[i])).len);
+    let last = -Infinity;
+    n.forEach((name, i) => {
+      if (keep.has(name)) { last = along[i]; return; }
+      const j = n.findIndex((m, k) => k > i && keep.has(m));
+      const next = j < 0 ? Infinity : along[j];
+      if (along[i] - last >= STOP_GAP && next - along[i] >= STOP_GAP) { shown.add(name); last = along[i]; }
+    });
+  }
+}
+
+const headDir = (pts) => { const p = pts[pts.length - 1], q = pts[Math.max(0, pts.length - 11)]; return unit(p[0] - q[0], p[1] - q[1]); };
+const startDir = (pts) => { const p = pts[0], q = pts[Math.min(10, pts.length - 1)]; return unit(q[0] - p[0], q[1] - p[1]); };
+
+// The node after `end` that continues most nearly straight from `prev`; never a reversal.
+function onward(prev, end) {
+  const into = headDir(edgeFrom(prev, end));
+  let best = null, bestDot = 0.2;
+  for (const e of edges.values()) {
+    if (e.a !== end && e.b !== end) continue;
+    const other = e.a === end ? e.b : e.a;
+    if (other === prev) continue;
+    const d = startDir(edgeFrom(end, other));
+    const dot = d[0] * into[0] + d[1] * into[1];
+    if (dot > bestDot) { bestDot = dot; best = other; }
+  }
+  return best;
+}
+
+// Track past `end` arriving from `prev`, followed until it leaves the screen along a spur or has run
+// a whole train's length behind the page column, so a train never vanishes in view.
+// A dead end gets a short drawn stub so the train can still centre on the platform.
+function beyond(prev, end, need, consist) {
+  const out = [], seen = new Set([prev, end]);
+  const behind = (p) => p[0] > colL + 12 && p[0] < colR - 12;
+  let len = 0, hiddenRun = 0, last = pos[end];
+  for (;;) {
+    if (spurs[end]) return { pts: out.concat(spurs[end].slice().reverse()), off: true };
+    const next = onward(prev, end);
+    if (!next || seen.has(next)) break;
+    seen.add(next);
+    for (const p of edgeFrom(end, next).slice(1)) {
+      const d = Math.hypot(p[0] - last[0], p[1] - last[1]);
+      out.push(p); len += d; last = p;
+      hiddenRun = behind(p) ? hiddenRun + d : 0;
+      if (hiddenRun >= consist + 40 && len >= need) return { pts: out, off: false };
+    }
+    prev = end; end = next;
+  }
+  if (len >= need) return { pts: out, off: false };
+  const ref = out.length > 10 ? out : edgeFrom(prev, end).concat(out);
+  const p = ref[ref.length - 1];
+  const stub = straight(p, headDir(ref), (_, d) => d >= need - len);
+  stubs.push([p, ...stub]);
+  return { pts: out.concat(stub), off: false };
+}
+
+function trainPath(route, consist) {
+  const pts = [];
+  const stops = [];
+  for (let i = 0; i < route.length - 1; i++) {
+    const seg = edgeFrom(route[i], route[i + 1]);
+    if (i === 0) stops.push({ name: route[0], idx: 0 });
+    pts.push(...(i === 0 ? seg : seg.slice(1)));
+    stops.push({ name: route[i + 1], idx: pts.length - 1 });
+  }
+  const lead = beyond(route[1], route[0], consist, consist);
+  const tail = beyond(route[route.length - 2], route[route.length - 1], consist / 2 + 12, consist);
+  pts.unshift(...lead.pts.reverse());
+  for (const st of stops) st.idx += lead.pts.length;
+  pts.push(...tail.pts);
+  const acc = [0];
+  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const length = acc[acc.length - 1];
+  // Trains stop with their middle at the station.
+  const stations = stops.filter(s => shown.has(s.name)).map(s => Math.min(acc[s.idx] + consist / 2, length));
+  return { pts, acc, length, stations, fromOffscreen: lead.off, toOffscreen: tail.off };
+}
+
+function pointAt(path, s) {
+  const { pts, acc } = path;
+  if (s <= 0) return pts[0];
+  if (s >= path.length) return pts[pts.length - 1];
+  let lo = 0, hi = acc.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (acc[mid] < s) lo = mid; else hi = mid; }
+  const f = (s - acc[lo]) / (acc[hi] - acc[lo] || 1);
+  return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f];
+}
+
+
+function layout() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const col = document.querySelector('.page').getBoundingClientRect();
+  colL = col.left; colR = col.right;
+  buildNetwork();
+  runs = TRAINS.map((t) => {
+    const consist = consistLen(t);
+    const path = trainPath(t.route, consist);
+    const vmax = t.kmh * PX_PER_KMH;
+    const mirror = path.pts[path.pts.length - 1][0] < path.pts[0][0];
+    return { t, path, vmax, mirror, consist, active: false, wait: 0 };
+  });
+  for (let k = 0; k < ACTIVE; k++) {
+    const r = pickIdle(null);
+    if (still) { r.active = true; spawn(r, r.path.stations[Math.min(1, r.path.stations.length - 1)]); }
+    else activate(r, k * 3);
+  }
+  drawStatic();
+}
+
+function labelX(g, name, x) {
+  const w = g.measureText(name).width / 2;
+  return Math.min(Math.max(x, 8 + w), W - 8 - w);
+}
+
+function drawStatic() {
+  staticLayer = document.createElement('canvas');
+  staticLayer.width = W * dpr; staticLayer.height = H * dpr;
+  const g = staticLayer.getContext('2d');
+  g.scale(dpr, dpr);
+  const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+  g.fillStyle = paper;
+  g.fillRect(0, 0, W, H);
+
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = LINE;
+  const tracks = [...edges.values(), ...Object.entries(spurs).map(([name, pts]) => ({ pts: [...pts, pos[name]] })),
+    ...stubs.map(pts => ({ pts }))];
+  for (const e of tracks) {
+    g.lineWidth = e.ferry ? 1.6 : 2.5;
+    g.setLineDash(e.ferry ? [5, 6] : []);
+    g.beginPath();
+    e.pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+  }
+  g.setLineDash([]);
+
+  g.font = '500 10px source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace';
+  g.textAlign = 'center';
+  const degree = {};
+  for (const e of edges.values()) { degree[e.a] = (degree[e.a] || 0) + 1; degree[e.b] = (degree[e.b] || 0) + 1; }
+  for (const e of edges.values()) if (e.label) {
+    const [x, y] = e.pts[e.pts.length >> 1];
+    g.fillStyle = LABEL; g.fillText(e.label, x, y - 8);
+  }
+  for (const name of shown) {
+    if (LIVED.includes(name)) continue;
+    const [x, y] = pos[name];
+    const hub = degree[name] > 2 || TRAINS.filter(t => t.route.includes(name)).length > 1;
+    g.beginPath();
+    if (hub) g.roundRect(x - 8, y - 5, 16, 10, 5); else g.arc(x, y, 4.5, 0, Math.PI * 2);
+    g.fillStyle = paper; g.fill();
+    g.lineWidth = hub ? 2.2 : 1.8; g.strokeStyle = STATION_RING; g.stroke();
+    g.fillStyle = LABEL;
+    g.fillText(name, labelX(g, name, x), y + 18);
+  }
+
+  // Homes: a soft glow, a solid coral stop and a pill label. The ripples are drawn per frame.
+  g.font = '600 10.5px source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace';
+  for (const name of LIVED) {
+    const [x, y] = pos[name];
+    const glow = g.createRadialGradient(x, y, 0, x, y, 46);
+    glow.addColorStop(0, 'rgba(250,135,141,0.22)');
+    glow.addColorStop(1, 'rgba(250,135,141,0)');
+    g.fillStyle = glow;
+    g.fillRect(x - 46, y - 46, 92, 92);
+    g.beginPath(); g.arc(x, y, 6.5, 0, Math.PI * 2); g.fillStyle = CORAL; g.fill();
+    g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fillStyle = paper; g.fill();
+    const w = g.measureText(name).width + 14, lx = labelX(g, name, x) + 0, ly = y + 13;
+    const px = Math.min(Math.max(lx - w / 2, 6), W - 6 - w);
+    g.beginPath(); g.roundRect(px, ly, w, 17, 8.5); g.fillStyle = CORAL_SOFT; g.fill();
+    g.fillStyle = CORAL_DEEP; g.fillText(name, px + w / 2, ly + 12);
+  }
+}
+
+function drawHomes(now) {
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = CORAL;
+  LIVED.forEach((name, i) => {
+    const [x, y] = pos[name];
+    for (let k = 0; k < 2; k++) {
+      const p = still ? 0.45 + k * 0.25 : (now / 3200 + i * 0.27 + k * 0.5) % 1;
+      ctx.globalAlpha = (1 - p) * 0.6;
+      ctx.beginPath(); ctx.arc(x, y, 8 + p * 30, 0, Math.PI * 2); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
+const ACTIVE = 3;
+
+// One leg runs from rest (or already at speed) to rest at the next stop, or on for good after the
+// last one. Speed follows smoothstep ramps, so acceleration also starts and ends at zero.
+function planLeg(r, from, to, moving) {
+  const D = to === undefined ? Infinity : to - from;
+  const ramps = (moving ? 0 : 1) + (to === undefined ? 0 : 1);
+  const ta = r.t.accel;
+  let vp = r.vmax;
+  if (ramps && ramps * vp * vp * ta / (2 * r.vmax) > D) vp = Math.sqrt(2 * D * r.vmax / (ta * ramps));
+  const T = ta * vp / r.vmax, dr = vp * T / 2;
+  const cruise = Math.max(0, (D - dr * ramps) / vp);
+  const up = !moving, down = to !== undefined;
+  r.leg = { from, D, vp, T, dr, up, down, cruise, t: 0, total: (up ? T : 0) + cruise + (down ? T : 0) };
+}
+
+const rampDist = (u) => u * u * u - u * u * u * u / 2;  // ∫ smoothstep; 1/2 at u = 1
+
+function legPos(L) {
+  let t = L.t, d = 0;
+  if (L.up) { if (t < L.T) return L.vp * L.T * rampDist(t / L.T); t -= L.T; d = L.dr; }
+  if (t < L.cruise) return d + L.vp * t;
+  return L.D - L.vp * L.T * rampDist(Math.max(0, L.T - (t - L.cruise)) / L.T);
+}
+
+// A train rolls in at speed from an off-screen spur, or fades in at speed behind the page column.
+function spawn(r, at) {
+  const p = r.path;
+  r.s = at ?? (p.fromOffscreen ? 0 : Math.min(r.consist, p.length));
+  r.dwell = 0;
+  r.ramp = at != null || p.fromOffscreen ? 1 : 0;
+  r.alpha = r.ramp;
+  r.next = p.stations.findIndex(x => x > r.s + 0.5);
+  if (r.next < 0) r.next = p.stations.length;
+  planLeg(r, r.s, p.stations[r.next], at == null);
+}
+
+function activate(r, wait) { r.active = true; r.wait = wait; spawn(r, null); }
+
+// A leaving train hands its slot to a different idle one, so at most ACTIVE run at once.
+function pickIdle(except) {
+  const idle = runs.filter(x => !x.active && x !== except);
+  return idle[Math.floor(Math.random() * idle.length)];
+}
+
+function step(r, dt) {
+  if (r.wait > 0) { r.wait -= dt; return; }
+  const p = r.path;
+  r.ramp = Math.min(1, r.ramp + dt / FADE);
+  if (r.dwell > 0) {
+    r.dwell -= dt;
+    if (r.dwell <= 0) planLeg(r, r.s, p.stations[r.next], false);
+  } else {
+    const L = r.leg;
+    L.t = Math.min(L.t + dt, L.total);
+    r.s = L.from + legPos(L);
+    if (L.t >= L.total) {
+      r.dwell = DWELL;
+      do r.next++; while (p.stations[r.next] !== undefined && p.stations[r.next] <= r.s + 0.5);
+    }
+  }
+  const fadeOut = p.toOffscreen ? 1 : Math.max(0, Math.min(1, (p.length - r.s) / EDGE_FADE));
+  r.alpha = Math.min(r.ramp, fadeOut);
+  const end = p.toOffscreen ? p.length + r.consist : p.length;
+  if (r.s >= end) { r.active = false; activate(pickIdle(r), 1 + Math.random() * 3); }
+}
+
+function drawVehicle(r, img, center, len) {
+  if (center < 0 || center - len / 2 > r.path.length) return;
+  const back = pointAt(r.path, center - len / 2), front = pointAt(r.path, center + len / 2);
+  const dx = front[0] - back[0], dy = front[1] - back[1];
+  ctx.save();
+  ctx.translate((back[0] + front[0]) / 2, (back[1] + front[1]) / 2);
+  if (r.mirror) { ctx.rotate(Math.atan2(-dy, -dx)); ctx.scale(-1, 1); }
+  else ctx.rotate(Math.atan2(dy, dx));
+  // The art's own rail is at y=22.5 of 24; pin it to the track so wheels sit on the line.
+  ctx.drawImage(img, -len / 2, -22.5 * SCALE, len, 24 * SCALE);
+  ctx.restore();
+}
+
+function frame(dt, now) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(staticLayer, 0, 0, W, H);
+  drawHomes(now);
+  for (const r of runs) {
+    if (!r.active) continue;
+    if (!paused) step(r, dt);
+    if (r.alpha <= 0) continue;
+    ctx.globalAlpha = r.alpha;
+    let back = r.s;
+    drawVehicle(r, images[r.t.id], back - LOCO_LEN / 2, LOCO_LEN);
+    back -= LOCO_LEN + COUPLER;
+    for (const kind of r.t.cars) {
+      drawVehicle(r, images[`${r.t.id}:${kind}`], back - CAR_LEN / 2, CAR_LEN);
+      back -= CAR_LEN + COUPLER;
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+let last = performance.now();
+function loop(now) {
+  frame(Math.min(0.05, (now - last) / 1000), now);
+  last = now;
+  requestAnimationFrame(loop);
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
+
+layout();
+Promise.all(Object.values(images).map(img => (img.decode ? img.decode().catch(() => {}) : null)))
+  .then(() => (document.fonts ? document.fonts.ready : null))
+  .then(() => { layout(); requestAnimationFrame(loop); });
+
+// Post view and the in-post transpose demo.
+const home = document.getElementById('home'), post = document.getElementById('post');
+function route() {
+  const h = location.hash.slice(1);
+  const isPost = h === 'matrix-transpose';
+  home.hidden = isPost; post.hidden = !isPost;
+  if (isPost) window.scrollTo(0, 0);
+  else if (h) document.getElementById(h)?.scrollIntoView();
+}
+window.addEventListener('hashchange', route);
+route();
+
+const grid = document.getElementById('grid4');
+const cells = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+  const el = document.createElement('div');
+  el.className = 'cell' + (r === c ? ' diag' : '');
+  el.textContent = String(r * 4 + c + 1);
+  grid.appendChild(el);
+  cells.push({ el, r, c });
+}
+let flipped = false;
+function place() {
+  for (const { el, r, c } of cells) {
+    const [rr, cc] = flipped ? [c, r] : [r, c];
+    el.style.left = cc * 54 + 'px';
+    el.style.top = rr * 54 + 'px';
+  }
+}
+place();
+document.getElementById('flip').addEventListener('click', () => { flipped = !flipped; place(); });
+</script>
