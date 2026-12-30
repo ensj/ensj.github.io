@@ -14,3 +14,27 @@ test('old asset URLs survive', () => {
   for (const p of ['Colloquium.pdf', 'JHL_Resume___April_2022.pdf', 'images/junhyun.jpeg', 'fonts/cmunrm.otf'])
     expect(existsSync(`dist/${p}`)).toBe(true)
 })
+
+const slugs = ['renewal', 'first-post', 'matrix-transpose', 'git-blame', 'fibpseudoprime']
+test('every post builds', () => { for (const s of slugs) expect(existsSync(`dist/blog/${s}/index.html`)).toBe(true) })
+test('home lists posts newest first with verbatim previews', () => {
+  const html = readDist('index.html')
+  const order = ['The Blog Renewal', 'FibPseudoprime', 'Why git blame', 'A Short (?) Introduction', 'First Post'].map(t => html.indexOf(t))
+  expect(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1]))).toBe(true)
+  expect(html).toContain('I was working with Shaunak Mashalkar at the time.')
+  expect(html).toMatch(/<em>quite<\/em>/)
+})
+test('math renders and code survives', () => {
+  const t = readDist('blog/matrix-transpose/index.html')
+  expect(t).toContain('class="katex"')
+  expect(readDist('blog/git-blame/index.html')).toContain('git blame &lt;filename&gt;')
+})
+test('fibpseudoprime embeds the colloquium PDF', () => expect(readDist('blog/fibpseudoprime/index.html')).toContain('/Colloquium.pdf'))
+test('about keeps original text and resume', () => {
+  const a = readDist('about/index.html')
+  expect(a).toContain('I also go by')
+  expect(a).toContain('/JHL_Resume___April_2022.pdf')
+})
+test('home redirects old hash URLs', () => expect(readDist('index.html')).toContain('location.hash'))
+test('post page keeps Blogs nav active', () =>
+  expect(readDist('blog/git-blame/index.html')).toMatch(/<a href="\/"[^>]*aria-current="page"[^>]*>Blogs<\/a>/))

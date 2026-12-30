@@ -1,12 +1,33 @@
 ---
+import { marked } from 'marked'
 import Base from '../layouts/Base.astro'
+import { getPublishedPosts } from '../lib/posts'
+
+const posts = await getPublishedPosts()
+const fmt = (d: Date) => d.toISOString().slice(0, 10)
 ---
 
 <Base>
+  <script is:inline>
+    const h = location.hash
+    if (h.startsWith('#/')) location.replace(h === '#/blog' ? '/' : h.slice(1).replace(/\/?$/, '/'))
+  </script>
   <section class="card">
     <div class="intro">
       <h1>Junhyun Lim's</h1>
       <p>small blog for personal scribbles</p>
     </div>
+    <ul class="posts" aria-label="Posts">
+      {posts.map((p) => (
+        <li>
+          <span class="date">{fmt(p.data.date)}</span>
+          <div>
+            <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
+            <p set:html={marked.parseInline(p.data.summary)} />
+            <span class="tag">{p.data.categories[0]}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>
