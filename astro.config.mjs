@@ -12,6 +12,8 @@ const dev = process.argv[2] === 'dev'
 
 export default defineConfig({
   site: 'https://ensj.github.io',
+  // Compression drops the line break before an inline link, gluing it to the previous word.
+  compressHTML: false,
   integrations: [
     preact(dev ? { include: ['**/src/components/**/*.tsx'] } : {}),
     mdx(),
