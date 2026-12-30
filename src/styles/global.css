@@ -1,3 +1,4 @@
+@font-face { font-family: 'Interborough Sign'; src: url('/fonts/InterboroughSign-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Computer Modern'; src: url('/fonts/cmunrm.otf') format('opentype'); }
 @font-face { font-family: 'Computer Modern'; src: url('/fonts/cmunrb.otf') format('opentype'); font-weight: bold; }
 @font-face { font-family: 'Computer Modern'; src: url('/fonts/cmunti.otf') format('opentype'); font-style: italic; }
@@ -33,9 +34,9 @@ a { color: var(--coral-deep); text-decoration-color: var(--coral); text-underlin
 a:focus-visible, button:focus-visible { outline: 2px solid var(--coral-deep); outline-offset: 2px; border-radius: 4px; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--panel); backdrop-filter: blur(3px); border: 1px solid var(--rule); border-radius: 14px; padding: 10px 14px; }
-.brand { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--coral-deep); text-decoration: none; }
+.brand { font-family: 'Interborough Sign', var(--display); font-weight: 400; letter-spacing: 0.04em; font-size: 20px; color: var(--coral-deep); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 4px; }
-nav a { font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; padding: 5px 12px; border-radius: 999px; }
+nav a { font-family: 'Interborough Sign', var(--body); font-weight: 400; letter-spacing: 0.04em; font-size: 15px; color: var(--ink); text-decoration: none; padding: 5px 12px; border-radius: 999px; }
 nav a[aria-current='page'] { background: var(--coral-soft); color: var(--coral-deep); }
 nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
 
@@ -58,6 +59,7 @@ nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
 @media (max-width: 520px) { .posts li { grid-template-columns: 1fr; gap: 2px; } }
 
 /* Post view */
+.post hr { align-self: stretch; width: 100%; border: 0; border-top: 1px solid var(--rule); margin: 0; }
 .post h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; color: var(--ink); text-wrap: balance; }
 .post h2 { font-size: 22px; }
 .post p { margin: 0; max-width: 66ch; }

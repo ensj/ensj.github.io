@@ -11,7 +11,7 @@ test('home has original title and intro', () => {
 })
 
 test('old asset URLs survive', () => {
-  for (const p of ['Colloquium.pdf', 'JHL_Resume___April_2022.pdf', 'images/junhyun.jpeg', 'fonts/cmunrm.otf'])
+  for (const p of ['Colloquium.pdf', 'JHL_Resume___April_2022.pdf', 'images/junhyun.jpeg', 'fonts/cmunrm.otf', 'fonts/InterboroughSign-Regular.woff2'])
     expect(existsSync(`dist/${p}`)).toBe(true)
 })
 
@@ -27,6 +27,7 @@ test('home lists posts newest first with verbatim previews', () => {
 test('math renders and code survives', () => {
   const t = readDist('blog/matrix-transpose/index.html')
   expect(t).toContain('class="katex"')
+  expect(t).not.toContain('$$')
   expect(readDist('blog/git-blame/index.html')).toContain('git blame &lt;filename&gt;')
 })
 test('fibpseudoprime embeds the colloquium PDF', () => expect(readDist('blog/fibpseudoprime/index.html')).toContain('/Colloquium.pdf'))
@@ -38,3 +39,11 @@ test('about keeps original text and resume', () => {
 test('home redirects old hash URLs', () => expect(readDist('index.html')).toContain('location.hash'))
 test('post page keeps Blogs nav active', () =>
   expect(readDist('blog/git-blame/index.html')).toMatch(/<a href="\/"[^>]*aria-current="page"[^>]*>Blogs<\/a>/))
+test('transpose GIF is self-hosted', () => {
+  expect(readDist('blog/matrix-transpose/index.html')).toContain('/images/Matrix_transpose.gif')
+  expect(existsSync('dist/images/Matrix_transpose.gif')).toBe(true)
+})
+test('hash redirect runs in head', () => {
+  const html = readDist('index.html')
+  expect(html.indexOf('location.hash')).toBeLessThan(html.indexOf('<body'))
+})

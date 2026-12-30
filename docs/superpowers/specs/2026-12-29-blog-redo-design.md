@@ -161,6 +161,10 @@ The author picked option 2.
     broken (`format('otf')` and an `http://` CTAN URL), so the live site really
     shows the browser's default serif. The new site makes the intended font
     actually load.
+  - Site title and nav menu (author's request, 2026-12-29): Interborough Sign,
+    the author's own font (`InterboroughSign-Regular.woff2`, single weight,
+    caps-only with small-cap lowercase), self-hosted in `public/fonts/`.
+    Intro heading and post titles stay Computer Modern.
   - Monospace (dates, code, map labels): the old code stack
     `source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace`.
 - **Text:** the original wording, preserved by request. Site title
