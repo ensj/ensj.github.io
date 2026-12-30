@@ -1,9 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-
-export function readDist(path: string): string {
-  return readFileSync(`dist/${path}`, 'utf8')
-}
+import { readDist } from './helpers'
 
 test('home has original title and intro', () => {
   const html = readDist('index.html')

@@ -16,10 +16,10 @@ const links = [
   { href: '/play/', label: 'Play' },
   { href: '/about/', label: 'About' },
 ]
-// Blogs stays active on post pages, which live under /posts/.
+// Blogs stays active on post pages, which live under /blog/.
 const path = Astro.url.pathname
 const isActive = (href: string) =>
-  href === '/' ? path === '/' || path.startsWith('/posts/') : path.startsWith(href)
+  href === '/' ? path === '/' || path.startsWith('/blog/') : path.startsWith(href)
 ---
 
 <!doctype html>

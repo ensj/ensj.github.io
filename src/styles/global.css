@@ -20,9 +20,9 @@
 }
 html { background: var(--paper); }
 [hidden] { display: none !important; }
-body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.65; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.65; }
 .page {
-  position: relative; z-index: 1; min-height: 100vh; box-sizing: border-box;
+  position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
   max-width: 760px; margin: 0 auto;
   padding-block: 28px 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -41,7 +41,6 @@ nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
 
 .card { background: var(--panel); backdrop-filter: blur(3px); border: 1px solid var(--rule); border-radius: 16px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
 /* The column must reach the viewport bottom: trains end their runs hidden behind it. */
-body { margin: 0; }
 .page-main { flex: 1; display: flex; flex-direction: column; }
 .page-main > .card { flex: 1; gap: 28px; }
 .intro h1 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.2; margin: 0; }
