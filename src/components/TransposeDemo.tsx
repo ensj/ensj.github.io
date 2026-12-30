@@ -9,7 +9,6 @@ export default function TransposeDemo({ size = 4 }: { size?: number }) {
 
   return (
     <div class="demo">
-      <div class="label"><span>{`<TransposeDemo size={${size}} />`}</span><span>component inside a post</span></div>
       <div class="grid4" style={{ width: span + 'px', height: span + 'px' }}>
         {cells.map(({ r, c, n }) => (
           <div

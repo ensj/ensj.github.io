@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { buildWorld, TRAINS } from '../../src/rail/network.js'
+import { sameLayout } from '../../src/rail/render.js'
 import { legPos, planLeg, startRuns, step } from '../../src/rail/sim.js'
 
 // mulberry32: a seeded rand so a run is reproducible.
@@ -67,4 +68,16 @@ describe('scheduling', () => {
       expect([...seen].sort()).toEqual(TRAINS.map((t) => t.id).sort())
     })
   }
+})
+
+describe('sameLayout', () => {
+  const base = { W: 390, H: 844, left: 0, right: 390 }
+  test('ignores a phone toolbar height change', () => {
+    expect(sameLayout(base, { ...base, H: 760 })).toBe(true)
+  })
+  test('rebuilds on width, column or large height change', () => {
+    expect(sameLayout(base, { ...base, W: 844 })).toBe(false)
+    expect(sameLayout(base, { ...base, left: 20 })).toBe(false)
+    expect(sameLayout(base, { ...base, H: 500 })).toBe(false)
+  })
 })

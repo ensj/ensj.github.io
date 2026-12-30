@@ -34,11 +34,17 @@ function pointAt(path, s) {
   return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f];
 }
 
+// Mobile toolbars change only the height by a few percent; rebuilding would respawn every train.
+export function sameLayout(prev, next) {
+  return prev.W === next.W && prev.left === next.left && prev.right === next.right
+    && Math.abs(next.H - prev.H) < prev.H * 0.2;
+}
+
 export function startRailMap(canvas, column) {
   const ctx = canvas.getContext('2d');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const paused = still;
-  let W = 0, H = 0, dpr = 1, staticLayer = null, world = null;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let still = motion.matches;
+  let W = 0, H = 0, dpr = 1, staticLayer = null, world = null, built = null, raf = 0;
 
   const images = {};
   for (const t of TRAINS) {
@@ -51,10 +57,14 @@ export function startRailMap(canvas, column) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
+    // Fixed px size so a skipped relayout does not stretch the canvas.
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     const col = column.getBoundingClientRect();
+    built = { W, H, left: col.left, right: col.right };
     world = buildWorld(W, H, col.left, col.right);
     startRuns(world.runs, still, Math.random);
     drawStatic();
+    if (still) frame(0, 0);
   }
 
   function labelX(g, name, x) {
@@ -157,7 +167,7 @@ export function startRailMap(canvas, column) {
     const { runs } = world;
     for (const r of runs) {
       if (!r.active) continue;
-      if (!paused) step(r, dt, runs, Math.random);
+      if (!still) step(r, dt, runs, Math.random);
       if (r.alpha <= 0) continue;
       ctx.globalAlpha = r.alpha;
       let back = r.s;
@@ -175,14 +185,29 @@ export function startRailMap(canvas, column) {
   function loop(now) {
     frame(Math.min(0.05, (now - last) / 1000), now);
     last = now;
-    requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function run() {
+    cancelAnimationFrame(raf);
+    if (still) return;
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
   }
 
   let resizeTimer;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const col = column.getBoundingClientRect();
+      if (built && sameLayout(built, { W: window.innerWidth, H: window.innerHeight, left: col.left, right: col.right })) return;
+      layout();
+    }, 150);
+  });
+  motion.addEventListener('change', (e) => { still = e.matches; layout(); run(); });
 
   layout();
   Promise.all(Object.values(images).map(img => (img.decode ? img.decode().catch(() => {}) : null)))
     .then(() => (document.fonts ? document.fonts.ready : null))
-    .then(() => { layout(); requestAnimationFrame(loop); });
+    .then(() => { layout(); run(); });
 }

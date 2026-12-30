@@ -3,4 +3,4 @@ import katex from 'katex'
 const { tex } = Astro.props
 ---
 
-<Fragment set:html={katex.renderToString(tex, { displayMode: true })} />
+{tex && <Fragment set:html={katex.renderToString(tex, { displayMode: true })} />}

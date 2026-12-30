@@ -10,7 +10,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10)
 <Base>
   <script is:inline slot="head">
     const h = location.hash
-    if (h.startsWith('#/')) location.replace(h === '#/blog' ? '/' : h.slice(1).replace(/\/?$/, '/'))
+    if (h.startsWith('#/')) location.replace(h === '#/blog' || h === '#/blog/' ? '/' : h.slice(1).replace(/\/?$/, '/'))
   </script>
   <section class="card">
     <div class="intro">

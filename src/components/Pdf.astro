@@ -9,7 +9,9 @@ const { src, title = 'PDF' } = Astro.props
 <object class="pdf" data={src} type="application/pdf" aria-label={title}>
   <p><a href={src}>Download {title}</a></p>
 </object>
+<p class="dl"><a href={src}>Open or download {title}</a></p>
 
 <style>
   .pdf { width: 100%; height: 80vh; border: 1px solid var(--rule); border-radius: 8px; }
+  .dl { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted); }
 </style>

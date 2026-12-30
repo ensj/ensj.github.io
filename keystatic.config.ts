@@ -14,7 +14,7 @@ export default config({
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
         date: fields.date({ label: 'Date', validation: { isRequired: true } }),
-        summary: fields.text({ label: 'Summary', multiline: true }),
+        summary: fields.text({ label: 'Summary', multiline: true, validation: { isRequired: true } }),
         categories: fields.array(fields.text({ label: 'Category' }), { label: 'Categories', validation: { length: { min: 1 } } }),
         tags: fields.array(fields.text({ label: 'Tag' }), { label: 'Tags' }),
         pdf: fields.text({ label: 'PDF path' }),
@@ -27,7 +27,7 @@ export default config({
               schema: { size: fields.integer({ label: 'Size', defaultValue: 4 }) },
             }),
             VoronoiStippling: block({ label: 'Voronoi stippling', schema: {} }),
-            MathBlock: block({ label: 'Math (display)', schema: { tex: fields.text({ label: 'TeX' }) } }),
+            MathBlock: block({ label: 'Math (display)', schema: { tex: fields.text({ label: 'TeX', validation: { isRequired: true } }) } }),
             Figure: block({
               label: 'Figure',
               schema: {
@@ -36,7 +36,7 @@ export default config({
                 width: fields.text({ label: 'Width in px (optional)' }),
               },
             }),
-            Math: inline({ label: 'Math (inline)', schema: { tex: fields.text({ label: 'TeX' }) } }),
+            Math: inline({ label: 'Math (inline)', schema: { tex: fields.text({ label: 'TeX', validation: { isRequired: true } }) } }),
           },
         }),
       },
