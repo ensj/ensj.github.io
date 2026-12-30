@@ -1,0 +1,22 @@
+{
+  "name": "ensj-github-io",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/preact": "^6.1.7",
+    "astro": "^7.5.5",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
