@@ -47,3 +47,7 @@ test('hash redirect runs in head', () => {
   const html = readDist('index.html')
   expect(html.indexOf('location.hash')).toBeLessThan(html.indexOf('<body'))
 })
+test('git blame screenshot is self-hosted', () => {
+  expect(readDist('blog/git-blame/index.html')).toContain('/images/git-blame-example.png')
+  expect(existsSync('dist/images/git-blame-example.png')).toBe(true)
+})

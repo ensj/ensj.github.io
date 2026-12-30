@@ -60,6 +60,10 @@ nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
 
 /* Post view */
 .post hr { align-self: stretch; width: 100%; border: 0; border-top: 1px solid var(--rule); margin: 0; }
+.post img { max-width: 100%; height: auto; }
+.post code { font-family: var(--mono); font-size: 0.85em; }
+.post pre { background: var(--band) !important; /* Shiki sets an inline white background */ border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; max-width: 100%; font-size: 13px; margin: 0; }
+.post pre code { font-size: inherit; }
 .post h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; color: var(--ink); text-wrap: balance; }
 .post h2 { font-size: 22px; }
 .post p { margin: 0; max-width: 66ch; }
