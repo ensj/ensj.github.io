@@ -6,8 +6,6 @@ categories: ["Algorithm"]
 tags: ["algorithms","math","linear algebra"]
 ---
 
-import TransposeDemo from '../../components/TransposeDemo.tsx'
-
 # A Short (?) Introduction to Matrix Transposition Algorithms
 
 ## How I went into the rabbit hole
@@ -26,13 +24,13 @@ That raised a question though. What even _is_ the fastest matrix transposition a
 
 Alas, before we even get to the topic, we need to review what a [**_transpose of a matrix_**](https://en.wikipedia.org/wiki/Transpose) even is. The following image from wikipedia sums it up best:
 
-<img src="/images/Matrix_transpose.gif" alt="From wikipedia's transpose article" width="200" />
+<Figure src="/images/Matrix_transpose.gif" alt="From wikipedia's transpose article" width="200" />
 
-<TransposeDemo size={4} client:visible />
+<TransposeDemo size={4} />
 
 As you can see, you are simply rewriting the columns of the matrix as its rows. You can also understand it as "flipping the matrix along its diagonal". In mathematical notation, the matrix transpose satisfies the following property.
 
-Given an $$n \times m$$ matrix $$A$$, $$[A^T]_{ij} = [A]_{ji}$$.
+Given an <Math tex="n \times m" /> matrix <Math tex="A" />, <Math tex="[A^T]_{ij} = [A]_{ji}" />.
 
 Implementing this as an algorithm seems _incredibly_ simple. It is, too! It's not at all difficult to write one yourself-- in fact, I recommend you actually give it a try before reading further.
 
@@ -73,7 +71,7 @@ def transpose(matrix):
     return res
 ```
 
-I actually thought that the implementation above was decent when I first wrote it. It takes column vectors and pushes each element into an array to transpose it into a row vector. It works for both $$n \times n$$ matrices and $$n \times m$$ matrices. Not bad, eh?
+I actually thought that the implementation above was decent when I first wrote it. It takes column vectors and pushes each element into an array to transpose it into a row vector. It works for both <Math tex="n \times n" /> matrices and <Math tex="n \times m" /> matrices. Not bad, eh?
 
 Now that we've covered common issues with transposition algorithms, the problem is painfully obvious. It's not space-efficient at all, nor does it make _any_ attempt to take advantage of locality of reference.
 
@@ -85,13 +83,13 @@ Thankfully, fixing both of these is a relatively easy task. Let's take a look at
 
 ## Row-major, Column-major
 
-The 2d array issue is relatively simple. We can just store the array in a row-major order. Row-major ordering of a matrix is where each row of the matrix is laid out in a 1d array in a continuous order. There is also a method of ordering the matrix by columns, which is, of course, referred to as column-major ordering. For row-major $$n \times m$$ matrix $$A$$, you can access its element $$A_{ij}$$ with the following formula:
+The 2d array issue is relatively simple. We can just store the array in a row-major order. Row-major ordering of a matrix is where each row of the matrix is laid out in a 1d array in a continuous order. There is also a method of ordering the matrix by columns, which is, of course, referred to as column-major ordering. For row-major <Math tex="n \times m" /> matrix <Math tex="A" />, you can access its element <Math tex="A_{ij}" /> with the following formula:
 
-$$A_{ij} = m * i + j$$
+<Math tex="A_{ij} = m * i + j" />
 
 For a column-major matrix, the formula would look like this:
 
-$$A_{ij} = n * j + m$$
+<Math tex="A_{ij} = n * j + m" />
 
 The same logic extends to higher dimensional matrices. Check out the [article](https://en.wikipedia.org/wiki/Row-_and_column-major_order) on row-major and column-major matrices in wikipedia here to learn more about how the formula can be generalized.
 
@@ -121,9 +119,9 @@ Still, we're definitely getting somewhere for sure. Though this algorithm has it
 
 ## Can't we just go square?
 
-We've kind of reached a point here where the path between $$n \times n$$ and $$n \times m$$ matrices split. One only gets slightly more difficult to understand while the other becomes _incredibly_ confusing thanks to beautiful number theory shenanigans.
+We've kind of reached a point here where the path between <Math tex="n \times n" /> and <Math tex="n \times m" /> matrices split. One only gets slightly more difficult to understand while the other becomes _incredibly_ confusing thanks to beautiful number theory shenanigans.
 
-For now, we'll focus solely on taking transposes of square matrices from here on out. I'll write a future article on $$n \times m$$ matrices, don't worry. It's just that going through square matrix transposition algorithms will still be a handful.
+For now, we'll focus solely on taking transposes of square matrices from here on out. I'll write a future article on <Math tex="n \times m" /> matrices, don't worry. It's just that going through square matrix transposition algorithms will still be a handful.
 
 ---
 

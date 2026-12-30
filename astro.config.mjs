@@ -8,7 +8,7 @@ import keystatic from '@keystatic/astro'
 import { unified } from '@astrojs/markdown-remark'
 
 // Editor is dev-only so react and keystatic never reach the static build.
-const dev = process.argv.includes('dev')
+const dev = process.argv[2] === 'dev'
 
 export default defineConfig({
   site: 'https://ensj.github.io',

@@ -81,3 +81,10 @@ test('no editor code ships in dist', () => {
   const hits = walk('dist').filter((f) => text.test(f) && /keystatic|react-dom/i.test(readFileSync(f, 'utf8')))
   expect(hits).toEqual([])
 })
+
+test('matrix-transpose math is build-time KaTeX and the demo is a hydrating island', () => {
+  const t = readDist('blog/matrix-transpose/index.html')
+  expect(t.match(/class="katex"/g)).toHaveLength(13)
+  expect(t).not.toContain('katex-error')
+  expect(t).toMatch(/<astro-island[^>]*component-url="[^"]*TransposeDemo[^>]*client="visible"/)
+})
