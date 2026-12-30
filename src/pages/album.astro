@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content'
+import { Image, getImage } from 'astro:assets'
+import Base from '../layouts/Base.astro'
+
+const entries = (await getCollection('album')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+const photos = await Promise.all(
+  entries.map(async (e) => ({
+    id: e.id,
+    caption: e.data.caption,
+    src: e.data.image,
+    large: (await getImage({ src: e.data.image, width: 1600 })).src,
+  })),
+)
+---
+
+<Base title="Album">
+  <section class="card album">
+    <h2>Album</h2>
+    {photos.length === 0 && <p class="empty">No photos yet.</p>}
+    {
+      photos.length > 0 && (
+        <ul class="grid">
+          {photos.map((p) => (
+            <li>
+              <button type="button" data-large={p.large} data-caption={p.caption ?? ''}>
+                <Image src={p.src} widths={[400, 800]} sizes="(min-width: 700px) 240px, 45vw" width={400} alt={p.caption ?? ''} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <dialog id="lightbox" aria-label="Photo">
+      <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+      </figure>
+    </dialog>
+  </section>
+</Base>
+
+<style>
+  .empty { color: var(--muted); margin: 0; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .grid button { display: block; width: 100%; padding: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: none; cursor: zoom-in; }
+  .grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  dialog { max-width: min(92vw, 1600px); max-height: 92vh; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  dialog figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  dialog img { max-width: 100%; max-height: 78vh; object-fit: contain; }
+  figcaption:empty { display: none; }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox')
+  if (dialog) {
+    const img = dialog.querySelector('img')!
+    const cap = dialog.querySelector('figcaption')!
+    document.querySelectorAll<HTMLButtonElement>('.grid button').forEach((b) =>
+      b.addEventListener('click', () => {
+        img.src = b.dataset.large!
+        img.alt = b.dataset.caption ?? ''
+        cap.textContent = b.dataset.caption ?? ''
+        dialog.showModal()
+      }),
+    )
+    // The dialog fills its own box, so a click whose target is the dialog itself landed on the backdrop.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close()
+    })
+  }
+</script>

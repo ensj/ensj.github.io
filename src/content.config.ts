@@ -15,4 +15,14 @@ const posts = defineCollection({
   }),
 })
 
-export const collections = { posts }
+const album = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/album' }),
+  schema: ({ image }) =>
+    z.object({
+      image: image(),
+      caption: z.string().optional(),
+      date: z.date(),
+    }),
+})
+
+export const collections = { posts, album }

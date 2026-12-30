@@ -69,3 +69,7 @@ test.each(games)('play/%s page hydrates an island', (g) => {
   expect(readDist(`play/${g}/index.html`)).toContain('<astro-island')
 })
 test('words list is shipped for hangman and jumble', () => expect(existsSync('dist/words_alpha.txt')).toBe(true))
+
+test('album page shows the empty state', () => {
+  expect(readDist('album/index.html')).toContain('No photos yet.')
+})
