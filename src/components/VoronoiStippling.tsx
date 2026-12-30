@@ -23,8 +23,13 @@ export default function VoronoiStippling() {
       const { width, height } = image
       canvas.width = width
       canvas.height = height
-      ctx.drawImage(image, 0, 0, width, height)
-      const { data: rgba } = ctx.getImageData(0, 0, width, height)
+      // Read pixels off-screen so the source photo never flashes on the visible canvas.
+      const scratch = document.createElement('canvas')
+      scratch.width = width
+      scratch.height = height
+      const sctx = scratch.getContext('2d')!
+      sctx.drawImage(image, 0, 0, width, height)
+      const { data: rgba } = sctx.getImageData(0, 0, width, height)
       const data = new Float64Array(width * height)
       for (let i = 0; i < data.length; ++i) data[i] = Math.max(0, 1 - rgba[i * 4] / 254)
 

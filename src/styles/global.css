@@ -25,7 +25,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .page {
   position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
   max-width: 760px; margin: 0 auto;
-  padding-block: 28px 0;
+  padding-block: 28px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 22px;
@@ -66,7 +66,7 @@ nav a:hover { background: var(--coral-soft); color: var(--coral-deep); }
 .post pre code { font-size: inherit; }
 .post h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; color: var(--ink); text-wrap: balance; }
 .post h2 { font-size: 22px; }
-.post p { margin: 0; max-width: 66ch; }
+.post p { margin: 0; }
 .post .back { font-size: 14px; }
 .math { font-style: italic; white-space: nowrap; }
 .demo { border: 1px dashed var(--coral); background: var(--coral-wash); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
