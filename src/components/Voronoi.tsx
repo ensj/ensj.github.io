@@ -1,12 +1,15 @@
 import { Delaunay } from 'd3-delaunay'
-import { useMemo } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 
 const width = 900, height = 600, radius = 20
 
 export default function Voronoi() {
-  const d = useMemo(() => {
+  const [d, setD] = useState('')
+
+  // Random points must not be drawn during render, or server and client markup differ.
+  useEffect(() => {
     const vertices = Array.from(poissonDiscSampler(width / 8, height / 8, (width * 7) / 8, (height * 7) / 8, radius))
-    return Delaunay.from(vertices).voronoi([0.5, 0.5, width - 0.5, height - 0.5]).render()
+    setD(Delaunay.from(vertices).voronoi([0.5, 0.5, width - 0.5, height - 0.5]).render())
   }, [])
 
   return (

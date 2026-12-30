@@ -1,17 +1,25 @@
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 
 export default function VoronoiStippling() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     let worker: Worker | undefined
+    let cancelled = false
 
     const image = new Image()
     image.src = '/images/junhyun.jpeg'
+    image.onerror = () => {
+      if (cancelled) return
+      console.warn('VoronoiStippling: could not load /images/junhyun.jpeg')
+      setFailed(true)
+    }
     image.onload = () => {
+      if (cancelled) return
       const { width, height } = image
       canvas.width = width
       canvas.height = height
@@ -38,8 +46,12 @@ export default function VoronoiStippling() {
       }
       worker.postMessage({ data, width, height, n: Math.round((width * height) / 40) })
     }
-    return () => worker?.terminate()
+    return () => {
+      cancelled = true
+      image.onload = image.onerror = null
+      worker?.terminate()
+    }
   }, [])
 
-  return <canvas ref={canvasRef} style={{ maxWidth: '100%', height: 'auto' }} />
+  return <canvas hidden={failed} ref={canvasRef} style={{ maxWidth: '100%', height: 'auto' }} />
 }
