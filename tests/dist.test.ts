@@ -51,3 +51,11 @@ test('git blame screenshot is self-hosted', () => {
   expect(readDist('blog/git-blame/index.html')).toContain('/images/git-blame-example.png')
   expect(existsSync('dist/images/git-blame-example.png')).toBe(true)
 })
+test('transpose demo island follows the GIF; draft stippling page is excluded', () => {
+  const html = readDist('blog/matrix-transpose/index.html')
+  const gif = html.indexOf('Matrix_transpose.gif')
+  const island = html.search(/<astro-island[^>]*component-url="[^"]*TransposeDemo/)
+  expect(gif).toBeGreaterThan(0)
+  expect(island).toBeGreaterThan(gif)
+  expect(existsSync('dist/blog/stippling-demo')).toBe(false)
+})

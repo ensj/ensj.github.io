@@ -6,6 +6,8 @@ categories: ["Algorithm"]
 tags: ["algorithms","math","linear algebra"]
 ---
 
+import TransposeDemo from '../../components/TransposeDemo.tsx'
+
 # A Short (?) Introduction to Matrix Transposition Algorithms
 
 ## How I went into the rabbit hole
@@ -25,6 +27,8 @@ That raised a question though. What even _is_ the fastest matrix transposition a
 Alas, before we even get to the topic, we need to review what a [**_transpose of a matrix_**](https://en.wikipedia.org/wiki/Transpose) even is. The following image from wikipedia sums it up best:
 
 <img src="/images/Matrix_transpose.gif" alt="From wikipedia's transpose article" width="200" />
+
+<TransposeDemo size={4} client:visible />
 
 As you can see, you are simply rewriting the columns of the matrix as its rows. You can also understand it as "flipping the matrix along its diagonal". In mathematical notation, the matrix transpose satisfies the following property.
 
