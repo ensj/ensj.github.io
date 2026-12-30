@@ -1,5 +1,5 @@
 import { CAR_ART, LOCO_ART } from './art.js';
-import { buildWorld, CAR_LEN, COUPLER, LIVED, LOCO_LEN, SCALE, TRAINS } from './network.js';
+import { buildWorld, CAR_LEN, COUPLER, LINES, LIVED, LOCO_LEN, SCALE, TRAINS } from './network.js';
 import { startRuns, step } from './sim.js';
 
 const BODY_INK = '#B09C9E';
@@ -98,9 +98,11 @@ export function startRailMap(canvas, column) {
     g.fillRect(0, 0, W, H);
 
     g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = LINE;
-    const tracks = [...edges.values(), ...Object.entries(spurs).map(([name, pts]) => ({ pts: [...pts, pos[name]] })),
-      ...stubs.map(pts => ({ pts }))];
+    const spurColor = (name) => LINES.find(l => l.nodes[0] === name || l.nodes.at(-1) === name).color;
+    const tracks = [...edges.values(),
+      ...Object.entries(spurs).map(([name, pts]) => ({ pts: [...pts, pos[name]], color: spurColor(name) })), ...stubs];
     for (const e of tracks) {
+      g.strokeStyle = e.color || LINE;
       g.lineWidth = e.ferry ? 1.6 : 2.5;
       g.setLineDash(e.ferry ? [5, 6] : []);
       g.beginPath();
@@ -142,7 +144,7 @@ export function startRailMap(canvas, column) {
       g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fillStyle = paper; g.fill();
       const w = g.measureText(name).width + 14, lx = labelX(g, name, x), ly = y + 13;
       const px = Math.min(Math.max(lx - w / 2, 6), W - 6 - w);
-      g.beginPath(); g.roundRect(px, ly, w, 17, 8.5); g.fillStyle = CORAL_SOFT; g.fill();
+      g.beginPath(); g.roundRect(px, ly, w, 17, 3); g.fillStyle = CORAL_SOFT; g.fill();
       g.fillStyle = CORAL_DEEP; g.fillText(name, px + w / 2, ly + 12);
     }
   }

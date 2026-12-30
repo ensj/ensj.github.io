@@ -8,7 +8,7 @@
 .play-card h2 { margin: 0; font-size: 26px; line-height: 1.2; }
 .play-card .muted { color: var(--muted); }
 
-.g-btn { font: inherit; font-family: var(--mono); font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
+.g-btn { font: inherit; font-family: var(--mono); font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
 .g-btn:hover:not(:disabled) { background: var(--coral-soft); border-color: var(--coral); }
 .g-btn:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
 .g-btn.active { background: var(--coral-soft); border-color: var(--coral-deep); color: var(--coral-deep); }
@@ -41,7 +41,7 @@
 .play-card .message.win { color: var(--coral-deep); }
 .play-card .message.loss { color: var(--muted); }
 .play-card .panels { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
-.play-card .panel { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; background: var(--paper); }
+.play-card .panel { border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px; background: var(--paper); }
 .play-card .panel.grow { flex: 1 1 140px; }
 .play-card .panel.pick { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .play-card .panel .label { font-weight: 700; }
@@ -50,7 +50,7 @@
 .play-card .keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .play-card .keys .g-btn { width: 36px; padding: 6px 0; text-transform: uppercase; }
 
-.play-card .letter { font-family: var(--mono); font-size: 30px; user-select: none; cursor: grab; border: 2px solid var(--rule); border-radius: 8px; background: var(--paper); padding: 8px 14px; touch-action: none; }
+.play-card .letter { font-family: var(--mono); font-size: 30px; user-select: none; cursor: grab; border: 2px solid var(--rule); border-radius: 4px; background: var(--paper); padding: 8px 14px; touch-action: none; }
 .play-card .letter.over { border-color: var(--coral); background: var(--coral-wash); }
 .play-card .letters.win .letter { color: var(--coral-deep); border-color: var(--coral); cursor: default; }
 
@@ -58,7 +58,7 @@
 .play-card .prices .chart { width: 100%; max-width: 560px; height: auto; color: var(--ink); font-family: var(--mono); }
 .play-card .product { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; font-size: 14px; }
 .play-card .product label { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
-.play-card .product input, .play-card .product select { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; width: 9em; }
+.play-card .product input, .play-card .product select { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px; width: 9em; }
 .play-card .product input[type='number'] { width: 6em; }
 .play-card .product select { width: auto; }
 .play-card .product .idx { font-family: var(--mono); color: var(--coral-deep); }

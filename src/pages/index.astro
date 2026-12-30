@@ -24,7 +24,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10)
           <div>
             <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
             <p set:html={marked.parseInline(p.data.summary)} />
-            <span class="tag">{p.data.categories[0]}</span>
+            <span class="tag" data-cat={p.data.categories[0].toLowerCase()}>{p.data.categories[0]}</span>
           </div>
         </li>
       ))}

@@ -24,13 +24,13 @@ export const SPUR_NODES = ['Seoul', 'San Francisco', 'Los Angeles', 'Boston'];
 // A node's curve tangent comes from the first line it sits inside; a branch leaving a trunk
 // blends that tangent with its own direction so it peels off instead of hooking.
 export const LINES = [
-  { nodes: ['Seoul', 'Suwon', 'Cheonan', 'Daejeon', 'Gimcheon', 'Dongdaegu', 'Miryang', 'Busan'] },
-  { nodes: ['San Francisco', 'Santa Clara', 'Salinas', 'San Luis Obispo', 'Santa Barbara', 'Los Angeles'] },
-  { nodes: ['Chicago', 'Pittsburgh', 'Harrisburg', 'Lancaster', 'Paoli', 'Philadelphia', 'Trenton', 'Newark',
+  { color: '#F8CDD0', nodes: ['Seoul', 'Suwon', 'Cheonan', 'Daejeon', 'Gimcheon', 'Dongdaegu', 'Miryang', 'Busan'] },
+  { color: '#B5DAD3', nodes: ['San Francisco', 'Santa Clara', 'Salinas', 'San Luis Obispo', 'Santa Barbara', 'Los Angeles'] },
+  { color: '#C2CCE4', nodes: ['Chicago', 'Pittsburgh', 'Harrisburg', 'Lancaster', 'Paoli', 'Philadelphia', 'Trenton', 'Newark',
     'New York Penn', 'New Rochelle', 'Stamford', 'New Haven', 'Providence', 'Boston'] },
-  { nodes: ['Santa Clara', 'Oakland', 'Sacramento', 'Salt Lake City', 'Denver', 'Omaha', 'Chicago', 'Cleveland',
+  { color: '#EBD7A2', nodes: ['Santa Clara', 'Oakland', 'Sacramento', 'Salt Lake City', 'Denver', 'Omaha', 'Chicago', 'Cleveland',
     'Buffalo', 'Albany', 'Boston'] },
-  { nodes: ['Albany', 'Poughkeepsie', 'New York Penn'] },
+  { color: '#C6DBBE', nodes: ['Albany', 'Poughkeepsie', 'New York Penn'] },
 ];
 
 // Top service speeds (km/h). Accel = seconds to reach top speed on screen.
@@ -110,7 +110,7 @@ function buildNetwork(w) {
                   h00 * A[1] + h10 * ta[1] * L + h01 * B[1] + h11 * tb[1] * L]);
         if (k) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
       }
-      edges.set(edgeKey(a, b), { a, b, pts, len, ferry: !!line.ferry, label: line.label });
+      edges.set(edgeKey(a, b), { a, b, pts, len, ferry: !!line.ferry, label: line.label, color: line.color });
     }
   });
   const degree = {};
@@ -186,7 +186,7 @@ function beyond(w, prev, end, need, consist) {
   const ref = out.length > 10 ? out : edgeFrom(w, prev, end).concat(out);
   const p = ref[ref.length - 1];
   const stub = straight(p, headDir(ref), (_, d) => d >= need - len);
-  w.stubs.push([p, ...stub]);
+  w.stubs.push({ pts: [p, ...stub], color: w.edges.get(edgeKey(prev, end))?.color });
   return { pts: out.concat(stub), off: false };
 }
 
