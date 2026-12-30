@@ -40,6 +40,21 @@ export function sameLayout(prev, next) {
     && Math.abs(next.H - prev.H) < prev.H * 0.2;
 }
 
+// innerHeight grows when a phone toolbar hides; sizing to the large viewport avoids a bare strip.
+export function layoutHeight(inner, lvh) {
+  return Math.max(inner, lvh || 0);
+}
+
+// lvh is 0 where the unit is unsupported, so layoutHeight falls back to innerHeight.
+function viewportHeight() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  const lvh = probe.offsetHeight;
+  probe.remove();
+  return layoutHeight(window.innerHeight, lvh);
+}
+
 export function startRailMap(canvas, column) {
   const ctx = canvas.getContext('2d');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,7 +70,7 @@ export function startRailMap(canvas, column) {
 
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = window.innerWidth; H = viewportHeight();
     canvas.width = W * dpr; canvas.height = H * dpr;
     // Fixed px size so a skipped relayout does not stretch the canvas.
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -200,7 +215,7 @@ export function startRailMap(canvas, column) {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const col = column.getBoundingClientRect();
-      if (built && sameLayout(built, { W: window.innerWidth, H: window.innerHeight, left: col.left, right: col.right })) return;
+      if (built && sameLayout(built, { W: window.innerWidth, H: viewportHeight(), left: col.left, right: col.right })) return;
       layout();
     }, 150);
   });

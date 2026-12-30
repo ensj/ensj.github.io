@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { buildWorld, TRAINS } from '../../src/rail/network.js'
-import { sameLayout } from '../../src/rail/render.js'
+import { sameLayout, layoutHeight } from '../../src/rail/render.js'
 import { legPos, planLeg, startRuns, step } from '../../src/rail/sim.js'
 
 // mulberry32: a seeded rand so a run is reproducible.
@@ -79,5 +79,15 @@ describe('sameLayout', () => {
     expect(sameLayout(base, { ...base, W: 844 })).toBe(false)
     expect(sameLayout(base, { ...base, left: 20 })).toBe(false)
     expect(sameLayout(base, { ...base, H: 500 })).toBe(false)
+  })
+})
+
+describe('layoutHeight', () => {
+  test('uses the larger of inner and large viewport height', () => {
+    expect(layoutHeight(760, 844)).toBe(844)
+    expect(layoutHeight(844, 760)).toBe(844)
+  })
+  test('falls back to innerHeight when lvh is unsupported', () => {
+    expect(layoutHeight(760, 0)).toBe(760)
   })
 })
