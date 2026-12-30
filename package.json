@@ -30,11 +30,16 @@
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
+    "@astrojs/react": "7.1.11",
+    "@keystatic/astro": "6.0.0",
+    "@keystatic/core": "0.6.10",
     "@types/d3-array": "^3.2.2",
     "@types/d3-axis": "^3.0.6",
     "@types/d3-delaunay": "^6.0.4",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-selection": "^3.0.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

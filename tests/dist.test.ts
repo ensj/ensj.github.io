@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { readDist } from './helpers'
 
@@ -72,4 +72,12 @@ test('words list is shipped for hangman and jumble', () => expect(existsSync('di
 
 test('album page shows the empty state', () => {
   expect(readDist('album/index.html')).toContain('No photos yet.')
+})
+
+test('no editor code ships in dist', () => {
+  const walk = (d: string): string[] =>
+    readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]))
+  const text = /\.(html|js|mjs|css|json|xml|txt|svg|map)$/
+  const hits = walk('dist').filter((f) => text.test(f) && /keystatic|react-dom/i.test(readFileSync(f, 'utf8')))
+  expect(hits).toEqual([])
 })
