@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro'
+import VoronoiStippling from '../../components/VoronoiStippling.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Stippling">
+  <section class="card play-card">
+    <h2>Stippling</h2>
+    <p class="play-note">
+      A photo stippled with relaxed Voronoi points in a web worker. Method from
+      <a href="https://observablehq.com/@mbostock/voronoi-stippling">Mike Bostock's article</a>.
+    </p>
+    <div class="viz"><VoronoiStippling client:only="preact" /></div>
+  </section>
+</Base>

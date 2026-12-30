@@ -59,3 +59,13 @@ test('transpose demo island follows the GIF; draft stippling page is excluded', 
   expect(island).toBeGreaterThan(gif)
   expect(existsSync('dist/blog/stippling-demo')).toBe(false)
 })
+
+const games = ['sudoku', 'hangman', 'wordjumble', 'prices', 'voronoi', 'stippling']
+test('play index links to every game', () => {
+  const html = readDist('play/index.html')
+  for (const g of games) expect(html).toContain(`href="/play/${g}/"`)
+})
+test.each(games)('play/%s page hydrates an island', (g) => {
+  expect(readDist(`play/${g}/index.html`)).toContain('<astro-island')
+})
+test('words list is shipped for hangman and jumble', () => expect(existsSync('dist/words_alpha.txt')).toBe(true))

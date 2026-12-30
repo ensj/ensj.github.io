@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import HangmanGame from '../../components/play/HangmanGame.tsx'
+import '../../styles/play.css'
+---
+
+<Base title="Hangman">
+  <section class="card play-card">
+    <h2>Hangman</h2>
+    <p class="play-note">Type a letter or tap one below, then press Guess. The words come from <a href="https://github.com/dwyl/english-words">this list</a>, which includes some nonsense.</p>
+    <HangmanGame client:only="preact" />
+  </section>
+</Base>
