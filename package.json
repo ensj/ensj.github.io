@@ -10,7 +10,7 @@
     "test": "vitest run",
     "strip-exif": "node scripts/strip-exif.mjs",
     "check-exif": "node scripts/strip-exif.mjs --check",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
