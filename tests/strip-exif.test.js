@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { hasExif, scan, stripFile, stripIfNeeded } from '../scripts/strip-exif.mjs'
+import { albumRule, hasExif, publicRule, scan, stripFile, stripIfNeeded } from '../scripts/strip-exif.mjs'
 
 let dir
 beforeAll(() => {
@@ -43,15 +43,50 @@ test('clean file passes the check', async () => {
   expect(await hasExif(file)).toBe(false)
 })
 
-test('scan finds files in subfolders and fails on heic, skips non-images', async () => {
+test('scan finds files in subfolders and dotfiles, skips safe types', async () => {
   const root = mkdtempSync(join(dir, 'scan-'))
   mkdirSync(join(root, 'a', 'b'), { recursive: true })
   await plain().png().toFile(join(root, 'a', 'b', 'deep.png'))
-  writeFileSync(join(root, 'x.heic'), 'x')
+  await plain().png().toFile(join(root, '.hidden.png'))
   writeFileSync(join(root, 'doc.pdf'), 'x')
-  const { ok, bad } = await scan([root])
-  expect(ok).toEqual([join(root, 'a', 'b', 'deep.png')])
-  expect(bad.map((b) => b.file)).toEqual([join(root, 'x.heic')])
+  const { ok, bad } = await scan([publicRule(root)])
+  expect(ok.sort()).toEqual([join(root, '.hidden.png'), join(root, 'a', 'b', 'deep.png')])
+  expect(bad).toEqual([])
+})
+
+test('album fails on heic and jfif; public fails on unknown extension', async () => {
+  const album = mkdtempSync(join(dir, 'album-'))
+  writeFileSync(join(album, 'x.heic'), 'x')
+  writeFileSync(join(album, 'y.jfif'), 'x')
+  expect((await scan([albumRule(album)])).bad.map((b) => b.file).sort()).toEqual([join(album, 'x.heic'), join(album, 'y.jfif')])
+  const pub = mkdtempSync(join(dir, 'pub-'))
+  writeFileSync(join(pub, 'z.heic'), 'x')
+  writeFileSync(join(pub, 'w.qqq'), 'x')
+  expect((await scan([publicRule(pub)])).bad.map((b) => b.file).sort()).toEqual([join(pub, 'w.qqq'), join(pub, 'z.heic')])
+})
+
+test('missing root counts as empty', async () => {
+  expect(await scan([albumRule(join(dir, 'nope'))])).toEqual({ ok: [], bad: [] })
+})
+
+test('animated images are refused and left untouched', async () => {
+  const file = join(dir, 'anim.gif')
+  const frame = (c) => sharp({ create: { width: 20, height: 20, channels: 3, background: c } }).raw().toBuffer()
+  const raw = Buffer.concat([await frame('#f00'), await frame('#00f')])
+  await sharp(raw, { raw: { width: 20, height: 40, channels: 3, pageHeight: 20 } }).gif().toFile(file)
+  const before = readFileSync(file)
+  expect((await sharp(file).metadata()).pages).toBe(2)
+  await expect(stripFile(file)).rejects.toThrow(/animated/)
+  expect(readFileSync(file).equals(before)).toBe(true)
+})
+
+test('stripFile keeps the ICC profile', async () => {
+  const file = join(dir, 'icc.jpg')
+  await plain().withIccProfile('p3').withExif({ IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toFile(file)
+  expect((await sharp(file).metadata()).icc).toBeTruthy()
+  await stripFile(file)
+  expect(await hasExif(file)).toBe(false)
+  expect((await sharp(file).metadata()).icc).toBeTruthy()
 })
 
 test('stripIfNeeded leaves clean files byte-identical and strips dirty ones', async () => {
@@ -65,5 +100,7 @@ test('stripIfNeeded leaves clean files byte-identical and strips dirty ones', as
   await plain().withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta>').jpeg().toFile(dirty)
   expect(await stripIfNeeded(dirty)).toBe(true)
   expect(await hasExif(dirty)).toBe(false)
+  const stripped = readFileSync(dirty)
   expect(await stripIfNeeded(dirty)).toBe(false)
+  expect(readFileSync(dirty).equals(stripped)).toBe(true)
 })

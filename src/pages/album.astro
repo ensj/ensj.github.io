@@ -61,13 +61,13 @@ const photos = await Promise.all(
     const cap = dialog.querySelector('figcaption')!
     document.querySelectorAll<HTMLButtonElement>('.grid button').forEach((b) =>
       b.addEventListener('click', () => {
-        img.removeAttribute('src')
         img.src = b.dataset.large!
         img.alt = b.dataset.caption ?? ''
         cap.textContent = b.dataset.caption ?? ''
         dialog.showModal()
       }),
     )
+    dialog.addEventListener('close', () => img.removeAttribute('src'))
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
     // The dialog fills its own box, so a click whose target is the dialog itself landed on the backdrop.
     dialog.addEventListener('click', (e) => {

@@ -4,10 +4,13 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const roots = [join(root, 'src', 'assets', 'album'), join(root, 'public')]
-const handled = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.tif', '.tiff'])
-// Image formats sharp can't read: fail loudly rather than let metadata through unchecked.
-const unsupported = new Set(['.heic', '.heif', '.bmp', '.jxl', '.jp2', '.psd', '.cr2', '.nef', '.dng', '.arw'])
+const albumTypes = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif'])
+const publicTypes = new Set([...albumTypes, '.gif', '.tif', '.tiff'])
+// Allowlist: an unknown extension might be an image whose metadata we can't read.
+const safeTypes = new Set(['.pdf', '.ico', '.svg', '.woff2', '.woff', '.otf', '.ttf', '.txt', '.xml', '.json', '.webmanifest'])
+export const albumRule = (dir) => ({ dir, images: albumTypes, safe: new Set() })
+export const publicRule = (dir) => ({ dir, images: publicTypes, safe: safeTypes })
+const rules = [albumRule(join(root, 'src', 'assets', 'album')), publicRule(join(root, 'public'))]
 const MAX = 2560
 
 async function meta(path) {
@@ -20,9 +23,11 @@ export async function hasExif(path) {
 }
 
 export async function stripFile(path) {
-  // sharp drops metadata by default; rotate() bakes orientation in before it is lost.
+  // sharp drops metadata by default; keepIccProfile preserves colour; rotate() bakes orientation in before it is lost.
+  if ((await sharp(path).metadata()).pages > 1) throw new Error(`${path}: animated image, refusing to strip (would drop frames)`)
   const tmp = join(dirname(path), `.${basename(path)}.tmp${extname(path)}`)
-  await sharp(path, { animated: true })
+  await sharp(path)
+    .keepIccProfile()
     .rotate()
     .resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true })
     .toFile(tmp)
@@ -41,20 +46,27 @@ async function walk(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
     if (e.isDirectory()) out.push(...(await walk(p)))
-    else if (!e.name.startsWith('.')) out.push(p)
+    else if (e.name !== '.gitkeep') out.push(p)
   }
   return out
 }
 
-export async function scan(dirs = roots) {
-  const files = []
-  for (const d of dirs) files.push(...(await walk(d).catch(() => [])))
+export async function scan(specs = rules) {
   const ok = []
   const bad = []
-  for (const f of files) {
-    const ext = extname(f).toLowerCase()
-    if (unsupported.has(ext)) bad.push({ file: f, why: 'unsupported image format, cannot verify metadata' })
-    else if (handled.has(ext)) ok.push(f)
+  for (const { dir, images, safe } of specs) {
+    let files
+    try {
+      files = await walk(dir)
+    } catch (e) {
+      if (e.code === 'ENOENT') continue
+      throw e
+    }
+    for (const f of files) {
+      const ext = extname(f).toLowerCase()
+      if (images.has(ext)) ok.push(f)
+      else if (!safe.has(ext)) bad.push({ file: f, why: `unrecognised file type "${ext}", cannot verify metadata` })
+    }
   }
   return { ok, bad }
 }
@@ -63,9 +75,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { ok, bad } = await scan()
   const check = process.argv.includes('--check')
   for (const f of ok) {
-    const m = await meta(f)
     if (check) {
-      if (m.dirty) bad.push({ file: f, why: 'has EXIF/XMP/IPTC' })
+      if (await hasExif(f)) bad.push({ file: f, why: 'has EXIF/XMP/IPTC' })
     } else if (await stripIfNeeded(f)) {
       console.log(`stripped ${f}`)
     }
